@@ -1,0 +1,8 @@
+#!/bin/bash
+cd "$(dirname "$0")/../../.."
+osascript -e 'tell application "Terminal"
+    activate
+    do script "cd \"'"$(pwd)"'\" && npm run dev"
+end tell'
+sleep 4
+open http://localhost:3000

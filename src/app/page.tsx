@@ -13,8 +13,18 @@ export default function Home() {
   const [saveDir, setSaveDir] = useState("~/Downloads");
   const [downloadResult, setDownloadResult] = useState<DownloadResult | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isShuttingDown, setIsShuttingDown] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+
+  const handleShutdown = async () => {
+    setIsShuttingDown(true);
+    try {
+      await fetch("/api/shutdown", { method: "POST" });
+    } catch {
+      setIsShuttingDown(false);
+    }
+  };
 
   const handleProcess = async () => {
     if (!shareText.trim()) {
@@ -174,6 +184,19 @@ export default function Home() {
               </div>
             </div>
           )}
+
+          <div className="mt-6 flex justify-center">
+            <button
+              onClick={handleShutdown}
+              disabled={isShuttingDown}
+              className="group flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-gray-400 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-200 shadow-sm hover:shadow disabled:opacity-50"
+            >
+              <svg className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              <span>{isShuttingDown ? "正在关闭..." : "停止服务"}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
